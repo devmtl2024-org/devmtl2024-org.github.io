@@ -54,16 +54,16 @@ function BuyTicket() {
           <>
             <h3 className="text-4xl font-semibold text-white leading-tight mb-4">
               {t({
-                fr: "C'est complet pour 2026!",
-                en: "2026 is sold out!",
+                fr: "Merci pour cette édition 2026!",
+                en: "Thank you for a great 2026!",
               })}
             </h3>
             <div className="w-16 h-1 bg-white mx-auto mb-6"></div>
 
             <p className="text-lg mb-8">
               {t({
-                fr: "Laissez votre courriel pour savoir quand la billetterie ouvrira l'an prochain. On vous écrit seulement pour les dates importantes : billetterie, appel à conférenciers. Pas de spam.",
-                en: "Leave your email to hear when tickets go on sale next year. We only write for key dates: ticket sales, call for speakers. No spam.",
+                fr: "On remet ça en 2027. Laissez votre courriel pour savoir quand la billetterie et l'appel à conférenciers ouvriront. On vous écrit seulement pour les dates importantes. Pas de spam.",
+                en: "We're doing it again in 2027. Leave your email to hear when tickets and the call for speakers open. We only write for key dates. No spam.",
               })}
             </p>
 
