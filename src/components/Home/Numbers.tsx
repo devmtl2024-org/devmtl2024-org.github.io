@@ -61,7 +61,7 @@ function Numbers() {
     { label: t({ fr: "Présentations", en: "Talks" }), value: 19, startFrom: 0 },
     {
       label: t({ fr: "Participant(e)s", en: "Attendees" }),
-      value: 150,
+      value: 160,
       startFrom: 80,
       plus: true,
     },
