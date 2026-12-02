@@ -1,4 +1,4 @@
-# CLAUDE.md — /dev/mtl Conference Website
+# CLAUDE.md: /dev/mtl Conference Website
 
 Production: https://dev-mtl.ca | Bilingual (FR/EN) conference site for /dev/mtl, Montreal.
 
@@ -6,7 +6,7 @@ Production: https://dev-mtl.ca | Bilingual (FR/EN) conference site for /dev/mtl,
 
 ```bash
 yarn dev          # Vite dev server
-yarn build        # Production build (copies index.html → 404.html for GH Pages SPA routing)
+yarn build        # Production build for Cloudflare Static Assets
 yarn typecheck    # tsc --noEmit (strict)
 yarn lint         # ESLint, zero warnings allowed (--max-warnings=0)
 yarn format       # Prettier --write
@@ -30,8 +30,11 @@ Each folder has a README with the recipe for the next edition. None of them is b
 | `badges/checkin.py`                      | Reception list of participant tickets, in badge order                                |
 | `scripts/export-schedule-to-markdown.js` | `schedule-export-<year>.md` (`yarn export-schedule`)                                 |
 
-**CI runs on every push to main:** typecheck → lint → build → deploy to GitHub Pages.
-There is no staging — pushing to `main` publishes to https://dev-mtl.ca. Always run `yarn typecheck`
+**Workers Builds checks branch builds:** `yarn build:ci` runs typecheck → lint → tests → build → Cloudflare deployment dry run.
+After migration, pushes to `main` deploy to production; other branches update native Cloudflare Previews
+under the same Worker, with a URL in their PR. The GitHub connection and build settings live in
+Cloudflare. Account setup, Preview commands, domain cutover, and rollback steps are in README.md
+under Cloudflare hosting. Always run `yarn typecheck`
 and `yarn lint` before committing.
 
 `yarn format-check` currently flags a dozen pre-existing files. Check that your own files are clean
@@ -40,7 +43,7 @@ rather than expecting the whole command to pass.
 ### QA a content change in the browser
 
 Content changes (speaker, sponsor, schedule) are only really verified by looking at the page. Start the
-dev server through the preview tooling — never `yarn dev` in a shell — using the `dev` config already in
+dev server through the preview tooling, using the `dev` config already in
 `.claude/launch.json`, then open the page the change affects:
 
 | Change                   | Page to check                            |
@@ -49,18 +52,18 @@ dev server through the preview tooling — never `yarn dev` in a shell — using
 | Talk time or track       | `/schedule`                              |
 | Sponsor                  | `/sponsors` and the home page            |
 
-Read the page text and console, screenshot the result, and stop the server when done. Verify it yourself —
+Read the page text and console, screenshot the result, and stop the server when done. Verify it yourself:
 don't hand the URL to Nicolas and ask him to look.
 
 ## Tech Stack
 
 - **React 18** + **TypeScript** (strict mode) + **Vite 5**
-- **Tailwind CSS v3** for styling — no CSS modules, no inline styles (except dynamic backgrounds)
+- **Tailwind CSS v3** for styling: no CSS modules, no inline styles (except dynamic backgrounds)
 - **Framer Motion** for scroll-triggered animations
-- **React Router DOM v7** with `BrowserRouter` (SPA, hash-based 404 fallback)
+- **React Router DOM v7** with `BrowserRouter` (Cloudflare SPA routing)
 - **Vitest** + **happy-dom** for testing
-- **Yarn 3** (via Corepack) — `yarn install --immutable` in CI
-- **Husky + lint-staged** — Prettier runs on every commit
+- **Yarn 3** (via Corepack): `yarn install --immutable` in CI
+- **Husky + lint-staged**: Prettier runs on every commit
 
 ## Project Structure
 
@@ -85,16 +88,16 @@ public/                 # Static assets (images referenced in JSON data)
 
 ## Key Patterns
 
-### Data loading — no external API
+### Data loading: no external API
 
 All content is JSON files in `src/assets/`. Loaded via `loadData<T>(folder)` which uses `import.meta.glob`.
 
 Speakers load through `loadSpeakers<T>(year)`, which globs `speakers-*` and filters by year prefix.
-**Adding a speaker — or a whole new year — needs no code change:** drop the JSON in `src/assets/speakers-{year}/`
+**Adding a speaker or a whole new year needs no code change:** drop the JSON in `src/assets/speakers-{year}/`
 and it is picked up. `SpeakersPage` reads the year from the route param, and `scripts/export-schedule-to-markdown.js`
 does a `readdir` on the folder.
 
-### Internationalization — inline, no library
+### Internationalization: inline, no library
 
 ```tsx
 const { t } = useTranslation();
@@ -115,8 +118,8 @@ SVGs imported as React components via svgr: `import Logo from "../../assets/logo
 
 #### Speaker & organizer photos
 
-Square **400×400**, `.jpg` or `.png`. This is the 2026 convention and it is applied consistently — 2024/2025
-are a mess (200×200 up to 4418×6627), don't copy them. Filename must match the speaker slug.
+Square **400×400**, `.jpg` or `.png`. This is the 2026 convention and it is applied consistently: 2024/2025
+are a mess (200×200 up to 4418×6627), do not copy them. Filename must match the speaker slug.
 
 Speakers send their photo by email, so it usually lands in `~/Downloads`. Resize and convert in one step:
 
@@ -133,12 +136,12 @@ Generated at navigation time from the `name` field: lowercase → NFD decomposit
 
 ### Tailwind colors
 
-- `primary` / `primary-dark` / `primary-light` — navy blue (#01055E)
-- `secondary` / `secondary-dark` / `secondary-light` — orange (#ff9b62)
+- `primary` / `primary-dark` / `primary-light`: navy blue (#01055E)
+- `secondary` / `secondary-dark` / `secondary-light`: orange (#ff9b62)
 
 ### Feature flags
 
-`ARE_TICKETS_AVAILABLE` in `src/components/BuyTicket/BuyTicket.tsx` — simple boolean constant.
+`ARE_TICKETS_AVAILABLE` in `src/components/BuyTicket/BuyTicket.tsx`: simple boolean constant.
 
 ### Nav links
 
@@ -166,13 +169,13 @@ Centralized in `src/constants/navlinks.ts` with bilingual names. Do not hardcode
 }
 ```
 
-`community` (partner meetup hosting the session) and `videoLink` are optional — omit them rather than
+`community` (partner meetup hosting the session) and `videoLink` are optional: omit them rather than
 setting `null`. Every other field is required.
 
-Multi-paragraph `bio` and `description` are plain strings with `\n\n` between paragraphs — no markdown.
+Multi-paragraph `bio` and `description` are plain strings with `\n\n` between paragraphs: no markdown.
 
 `hasAnnouncedTalk()` in `src/utils/speakerFilters.ts` keeps a session out of the speakers grid when `name`
-is empty, `title` is empty, or `title === "Intro"`. Such entries still show on the schedule — that is how
+is empty, `title` is empty, or `title === "Intro"`. Such entries still show on the schedule: that is how
 unannounced slots (keynote, partner meetups) are placeholdered.
 
 ### Sponsor (`src/assets/sponsors/{name}.json`)
@@ -190,7 +193,7 @@ unannounced slots (keynote, partner meetups) are placeholdered.
 ```
 
 Sponsors display in order of arrival within their tier, so earlier sponsors get the top spot. Set `joinedAt`
-to the day the sponsor confirmed — and update it when a past sponsor comes back for a new edition.
+to the day the sponsor confirmed: and update it when a past sponsor comes back for a new edition.
 
 ### Organizer (`src/assets/organizers/{name}.json`)
 

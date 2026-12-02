@@ -193,3 +193,9 @@ badges/pour-imprimeur/
 badges/pour-imprimeur-*.zip
 badges/pylib/
 badges/__pycache__/
+
+# Cloudflare local state and credentials
+.cloudflare/
+.wrangler/
+.dev.vars*
+.env*
