@@ -15,8 +15,7 @@ Then, run the website: `yarn dev`
 
 ## Cloudflare hosting
 
-The migration branch prepares Cloudflare Workers Static Assets. The live domain
-continues to use GitHub Pages until the domain cutover below is completed.
+The production site has used Cloudflare Workers Static Assets since December 5, 2026. `main` deploys through Workers Builds. GitHub Pages is no longer the origin.
 
 `cloudflare.config.ts` selects the /dev/mtl account
 (`29354cd7722980e1d0a1a723c2e8df5b`, `devmontreal.conf@gmail.com`). The production
@@ -47,14 +46,13 @@ uploading files or requiring credentials.
 
 ### Workers Builds and pull request previews
 
-Cloudflare builds and deploys the repository directly. This branch removes the
-GitHub Actions deployment workflow. All checks run inside Workers Builds before
+Cloudflare builds and deploys the repository directly. The GitHub Actions
+deployment workflow has been removed. All checks run inside Workers Builds before
 Cloudflare publishes production or updates a branch Preview.
 
-In the /dev/mtl account, initialize Workers & Pages and its `workers.dev` subdomain,
-then connect `devmtl2024-org/devmtl2024-org.github.io` to the `devmtl2024-org-github-io` Worker.
-Authorize the Cloudflare GitHub integration for this repository. Configure these
-settings under the Worker's Settings > Build:
+The /dev/mtl account connects `devmtl2024-org/devmtl2024-org.github.io` to the
+`devmtl2024-org-github-io` Worker. Its `workers.dev` subdomain is
+`devmontreal-conf`. These settings are applied under Settings > Build:
 
 | Setting               | Value                                                          |
 | --------------------- | -------------------------------------------------------------- |
@@ -86,15 +84,9 @@ The Worker name stays `devmtl2024-org-github-io` for both production and Preview
 `dev-mtl-preview` is not created. The `cf` Preview command reports the URL back to
 Workers Builds.
 
-For the first setup, push this migration branch and temporarily select
-`host-cloudflare` as the production branch. Set the production deploy command to
-`yarn cf deploy ./dist --mode bootstrap`. This initializes `devmtl2024-org-github-io` on
-`workers.dev` without custom domains, using the new configuration from this branch.
-Then select `main` as the production branch and pause automatic production
-deployments until the cutover. Enable non-production branch builds and trigger a
-Preview build of `host-cloudflare` to validate the PR. Until this branch is merged,
-`main` still contains the old GitHub Pages configuration. Restore the production
-deploy command in the table and re-enable production deployments at cutover.
+The initial bootstrap deployment has finished. Keep the production deploy command
+as shown in the table, without `--mode bootstrap`. Bootstrap mode deliberately
+omits custom domains and is only for initializing a new deployment before cutover.
 
 If you need to deploy a branch Preview from your machine, authenticate the CLI
 with the /dev/mtl identity (`yarn cf auth login`) and run `yarn deploy:preview`.
@@ -105,28 +97,30 @@ Test the returned Preview URL: navigate directly to `/schedule`, `/speakers/2026
 switching, and browser errors. Each new push updates the branch Preview, while
 pushes to `main` update production after the checks pass.
 
-### Domain cutover
+### Domains and recovery
 
-Complete preview validation and the Workers Builds connection before moving production:
+Both `www.dev-mtl.ca` and `dev-mtl.ca` are attached to
+`devmtl2024-org-github-io` as Worker custom domains. Cloudflare manages their DNS
+and HTTPS certificates. A zone Redirect Rule sends apex-domain requests and HTTP
+requests to `https://www.dev-mtl.ca`, preserving paths and query strings.
+The rule is named `Canonical website hostname`; it is managed in Cloudflare,
+separately from the Worker configuration.
 
-1. Save the current web DNS records and any redirect rules. At migration start,
-   the proxied apex A records are `185.199.108.153`, `185.199.109.153`,
-   `185.199.110.153`, and `185.199.111.153`. The proxied `www` CNAME targets
-   `devmtl2024-org.github.io`.
-2. Remove the conflicting `www` CNAME immediately before deploying production.
-   Cloudflare cannot attach a Worker custom domain over an existing CNAME. Apply
-   the custom-domain changes for both hostnames and let Cloudflare manage their
-   web DNS records and HTTPS certificates. Keep mail and unrelated DNS records.
-3. Restore the production deploy command to `yarn cf deploy ./dist` and merge
-   this branch. Workers Builds checks and deploys `main`. Confirm both hostnames
-   serve the site over HTTPS and that deep links, query parameters, and assets
-   work. Preserve or configure the apex-to-`www` redirect in Cloudflare Redirect Rules.
-4. After validating production, disable GitHub Pages in the repository settings.
+The pre-cutover DNS, build configuration, and ruleset inventory are backed up
+locally in `.cloudflare/backups/before-cutover-20261205.json` (gitignored).
+Mail and unrelated DNS records were preserved. The old GitHub Pages deployment
+workflow is removed. The Pages setting still needs to be disabled by a repository
+administrator: the connected GitHub App can read it, but its DELETE request is
+rejected with HTTP 403 (Resource not accessible by integration).
 
-For rollback, pause automatic production deployments in Workers Builds, remove the Worker's custom-domain associations and restore the saved
-web DNS records. While GitHub Pages remains enabled, its last published build can
-serve the site again. To resume GitHub Pages deployments, restore its workflow,
-`CNAME`, and SPA fallback from the pre-migration commit.
+To roll back the hosting migration, pause automatic production deployments in
+Workers Builds, remove the Worker's custom-domain associations and the canonical
+redirect rule, and restore the saved web DNS records. The previous apex used
+`185.199.108.153`, `185.199.109.153`, `185.199.110.153`, and `185.199.111.153`;
+`www` was a proxied CNAME to `devmtl2024-org.github.io`.
+Restore the GitHub Pages workflow, `CNAME`, and SPA fallback from commit `1b561ce`,
+re-enable GitHub Pages, and publish a successful Pages build before directing
+traffic back to GitHub. Reverting DNS alone is insufficient after Pages is disabled.
 
 References: [static assets](https://developers.cloudflare.com/workers/static-assets/),
 [SPA routing](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/),

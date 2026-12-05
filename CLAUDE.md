@@ -31,7 +31,7 @@ Each folder has a README with the recipe for the next edition. None of them is b
 | `scripts/export-schedule-to-markdown.js` | `schedule-export-<year>.md` (`yarn export-schedule`)                                 |
 
 **Workers Builds checks branch builds:** `yarn build:ci` runs typecheck → lint → tests → build → Cloudflare deployment dry run.
-After migration, pushes to `main` deploy to production; other branches update native Cloudflare Previews
+Pushes to `main` deploy to production; other branches update native Cloudflare Previews
 under the same Worker, with a URL in their PR. The GitHub connection and build settings live in
 Cloudflare. Account setup, Preview commands, domain cutover, and rollback steps are in README.md
 under Cloudflare hosting. Always run `yarn typecheck`
