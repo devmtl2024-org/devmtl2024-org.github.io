@@ -350,10 +350,11 @@ async function audio() {
   ]);
   const measured = loudness(mixed);
   const gain = TARGET_LUFS - measured.integrated;
-  // a gain change alone keeps the talk's dynamics; the limiter only catches what the gain pushes over
+  // a gain change alone keeps the talk's dynamics; the limiter only catches what the gain pushes over.
+  // 0.79 (-2 dBFS) leaves room for the AAC encode, which overshoots by about 0.6 dB
   const limiter =
     measured.truePeak + gain > -1.5
-      ? ",alimiter=limit=0.84:level=disabled:latency=1"
+      ? ",alimiter=limit=0.79:level=disabled:latency=1"
       : "";
   const final = path.join(WORK, "audio-final.wav");
   ffmpeg([

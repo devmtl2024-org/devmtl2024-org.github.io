@@ -7,6 +7,8 @@ import numpy as np
 m = json.load(open(sys.argv[1]))
 FF, REC, FINAL = m["ffmpeg"], m["recording"], m["final"]
 RATE = 8000
+# below this, the window holds too little speech for the lag to mean anything
+MIN_CORR = 0.8
 
 
 def pcm(f, start, dur):
@@ -44,8 +46,18 @@ for i, (start, end) in enumerate(segments):
         break
     next_start = segments[i + 1][0]
     for side, final_at, rec_at in (("before", t - 2.0, end - 2.0), ("after ", t + 0.6, next_start + 0.6)):
-        lag, corr = audio_lag(final_at, rec_at)
         offset, mse = picture_offset(final_at, rec_at)
+        # a window of mostly silence correlates poorly whatever the lag: slide it until it holds speech
+        step = -0.5 if side == "before" else 0.5
+        lag, corr = audio_lag(final_at, rec_at)
+        for k in range(1, 7):
+            if corr >= MIN_CORR:
+                break
+            lag, corr = audio_lag(final_at + k * step, rec_at + k * step)
+        if corr < MIN_CORR:
+            bad += offset != 0
+            print(f"join {i + 1} at {t:8.3f} s {side}: audio too quiet to measure, camera {offset:+d} frames (mse {mse:.1f})")
+            continue
         bad += abs(lag) > 1 or offset != 0
         print(f"join {i + 1} at {t:8.3f} s {side}: audio {lag:+5.1f} ms (corr {corr:.2f}), camera {offset:+d} frames (mse {mse:.1f})")
 print("no join is out of sync" if bad == 0 else f"{bad} measurements out of sync")
