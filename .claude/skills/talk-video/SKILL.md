@@ -73,7 +73,10 @@ one step per call, and never in the background.
 2. Measure the shared-slide rectangle (`--slide`) and the speaker's camera tile (`--camera`) with
    pixel inspection or `cropdetect`, never by eye.
 3. Check that the layout never changes across all the frames. If it does (screen share stopped,
-   speaker view, a second presenter), report it before encoding.
+   speaker view, a second presenter), report it before encoding. When the slides sit inside a
+   wider share (Keynote window, then a full-screen demo), crop `--slide` to the slide and switch
+   for the demo with `--slide-at "from-to=x,y,w,h"` (recording seconds, `;`-separated). The crop
+   switches hard at each boundary: put it on a cut or a slide change.
 4. Choose `--camera-crop`: the tightest 16:9 crop of the tile that keeps the speaker's head and
    shoulders in frame on **every** sampled frame. Speakers walk around: Thomas only allowed 1.1×,
    and that's fine. Also crop out Meet's name label.

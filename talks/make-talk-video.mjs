@@ -4,7 +4,7 @@
 // Each step is its own command, so every call stays well under 10 minutes:
 //   node make-talk-video.mjs <step> --speaker <json> --recording <mp4> --in <s> [--out <s>] [--cut <a-b,c-d>] [--photo <img>]
 //     [--slide x,y,w,h --camera x,y,w,h --camera-crop x,y,w,h --pip-width 272 --pip-margin 16 --pip-border 2]
-//     [--photo-focus <x,y fractions>] [--photo-zoom <n>] [--outdir <dir>] [--chapters <tsv>] [--notes <md>] [--chunk <k>] [--only <pieces>] [--site <website repo>] [--lang fr|en]
+//     [--photo-focus <x,y fractions>] [--photo-zoom <n>] [--outdir <dir>] [--chapters <tsv>] [--notes <md>] [--chunk <k>] [--only <pieces>] [--site <website repo>] [--lang fr|en] [--slide-at "a-b=x,y,w,h;…"]
 //
 //   transcribe [--chunk k]  French transcript of the talk with whisper-cpp, 15-min chunks (~2.5 min each)
 //   cards [--stills 1]      intro, sponsor and outro cards + thumbnail.png (headless Chromium);
@@ -75,6 +75,17 @@ fs.mkdirSync(WORK, { recursive: true });
 const recordingDuration = probeDuration(recording);
 const trimIn = snap(Number(required("in")));
 const trimOut = snap(Number(opts.out ?? recordingDuration));
+// --slide-at "a-b=x,y,w,h;c-d=x,y,w,h" overrides --slide between recording seconds a and b, e.g. to
+// crop a Keynote editor down to the slide but keep the whole screen during a live-coding demo
+const slideChanges = (opts["slide-at"] ?? "")
+  .split(";")
+  .filter(Boolean)
+  .map((entry) => {
+    const [span, rect] = entry.split("=");
+    const [from, to] = span.split("-").map((t) => snap(Number(t)));
+    return { from, to, rect };
+  });
+
 // the kept spans of the recording, in order
 const segments = keptSegments();
 const talkDuration = segments.reduce((sum, [from, to]) => sum + to - from, 0);
@@ -415,7 +426,11 @@ async function video() {
       [
         `[0:v]${prep}[intro]`,
         `[1:v]${prep}[sponsors]`,
-        talkLayout("2:v", "talk"),
+        talkLayout(
+          "2:v",
+          "talk",
+          slideAt(segments[0][0], segments[0][0] + EDGE),
+        ),
         `[intro][sponsors]${wipe(INTRO - WIPE)}[v1]`,
         `[v1][talk]${wipe(TALK_AT)}[v]`,
       ].join(";"),
@@ -438,12 +453,13 @@ async function video() {
         k === count - 1 ? to : snap(from + ((k + 1) * (to - from)) / count),
         k === count - 1 ? hold : 0,
       ]);
-    });
+    })
+    .flatMap(splitAtSlideChanges);
   const bodies = bodySpans.map(([from, to, hold], k) => {
     // the last `hold` seconds repeat the frame before them, so the picture cuts earlier than the sound
     const filter = hold
-      ? `[0:v]trim=end_frame=${Math.round((to - from - hold) * FPS)}[t];${talkLayout("t", "l")};[l]tpad=stop_mode=clone:stop_duration=${hold}[v]`
-      : talkLayout("0:v", "v");
+      ? `[0:v]trim=end_frame=${Math.round((to - from - hold) * FPS)}[t];${talkLayout("t", "l", slideAt(from, to))};[l]tpad=stop_mode=clone:stop_duration=${hold}[v]`
+      : talkLayout("0:v", "v", slideAt(from, to));
     return piece(
       `${k + 1}-body`,
       ["-ss", from, "-i", recording, "-filter_complex", filter, "-map", "[v]"],
@@ -466,7 +482,7 @@ async function video() {
       path.join(WORK, "card-outro.mp4"),
       "-filter_complex",
       [
-        talkLayout("0:v", "talk"),
+        talkLayout("0:v", "talk", slideAt(trimOut - EDGE, trimOut)),
         `[1:v]${prep}[outro]`,
         `[talk][outro]${wipe(EDGE - WIPE)}[v]`,
       ].join(";"),
@@ -519,21 +535,47 @@ async function video() {
   );
 }
 
+function slideAt(from, to) {
+  const crossed = slideChanges
+    .flatMap((c) => [c.from, c.to])
+    .find((t) => t > from && t < to);
+  if (crossed !== undefined) {
+    throw new Error(
+      `--slide-at changes the crop at ${crossed}s, inside the card transition ${from}-${to}s`,
+    );
+  }
+  return (
+    slideChanges.find((c) => from >= c.from && to <= c.to)?.rect ?? opts.slide
+  );
+}
+
+// a body piece never spans a --slide-at boundary: it is split there, so each piece has one crop
+function splitAtSlideChanges([from, to, hold]) {
+  const cuts = slideChanges
+    .flatMap((c) => [c.from, c.to])
+    .filter((t) => t > from && t < to)
+    .sort((a, b) => a - b);
+  const bounds = [from, ...cuts, to];
+  return bounds
+    .slice(0, -1)
+    .map((start, k) => [start, bounds[k + 1], k === cuts.length ? hold : 0]);
+}
+
 // Meet records the shared slides letterboxed with the camera tile beside them. --slide x,y,w,h crops
 // the slides to fill the frame (fit and padded with navy if they are not 16:9); --camera x,y,w,h puts
 // the speaker in a small picture-in-picture, bottom right, with a thin coral border. --camera-crop x,y,w,h
 // (inside the camera tile) zooms on the speaker; --pip-width (272, about 21% of the frame),
 // --pip-margin (16) and --pip-border (2) tune it.
 // Without --slide, the recording is used as is.
-function talkLayout(input, output) {
-  if (!opts.slide) {
+function talkLayout(input, output, slide = opts.slide) {
+  if (!slide) {
     return `[${input}]${prep}[${output}]`;
   }
   const rect = (value) => {
     const [x, y, w, h] = value.split(",").map(Number);
     return `crop=${w}:${h}:${x}:${y}`;
   };
-  const slides = `${rect(opts.slide)},scale=${W}:${H}:force_original_aspect_ratio=decrease:flags=lanczos,pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2:color=0x01055E`;
+  const slides = `${rect(slide)},scale=${W}:${H}:force_original_aspect_ratio=decrease:flags=lanczos,pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2:color=0x01055E`;
   if (!opts.camera) {
     return `[${input}]${slides},${prep}[${output}]`;
   }
