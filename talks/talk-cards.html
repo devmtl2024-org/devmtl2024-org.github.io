@@ -1,0 +1,454 @@
+<!doctype html>
+<!-- Cards for the talk videos, rendered frame by frame by make-talk-video.mjs: window.setup(data), then window.show(card, seconds). -->
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&display=block"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --navy: #01055e;
+        --navy-dark: #0b0d32;
+        --coral: #ff9b62;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+        background: var(--navy-dark);
+        font-family: Archivo, "Inter Variable", Helvetica, sans-serif;
+        color: white;
+      }
+      section {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        display: none;
+      }
+      section.on {
+        display: block;
+      }
+      .frame {
+        position: absolute;
+        inset: 14px;
+        border: 3px solid var(--coral);
+        pointer-events: none;
+        z-index: 10;
+      }
+
+      /* intro */
+      .photo {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 60%;
+        height: 100%;
+        background-repeat: no-repeat;
+      }
+      .edge,
+      .panel {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 66%;
+        height: 100%;
+        clip-path: polygon(0 0, 100% 0, 76% 100%, 0 100%);
+      }
+      .edge {
+        background: var(--coral);
+        left: 8px;
+      }
+      .panel {
+        background: linear-gradient(
+          160deg,
+          var(--navy) 0%,
+          var(--navy-dark) 100%
+        );
+      }
+      .panel .content {
+        position: absolute;
+        left: 76px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 560px;
+      }
+      .logo {
+        height: 46px;
+        display: block;
+      }
+      .year {
+        margin-top: 26px;
+        font-size: 44px;
+        font-weight: 800;
+        font-style: italic;
+        color: var(--coral);
+        letter-spacing: 0.02em;
+      }
+      .title {
+        margin-top: 14px;
+        font-size: 52px;
+        line-height: 1.06;
+        font-weight: 800;
+        width: 580px;
+        text-wrap: balance;
+      }
+      .name {
+        margin-top: 26px;
+        font-size: 30px;
+        font-weight: 600;
+        color: var(--coral);
+      }
+
+      /* sponsors and outro */
+      .sponsors-bg {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          160deg,
+          var(--navy) 0%,
+          var(--navy-dark) 100%
+        );
+      }
+      .stripe {
+        position: absolute;
+        top: 0;
+        left: -120px;
+        width: 340px;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.035);
+        clip-path: polygon(0 0, 100% 0, 60% 100%, 0 100%);
+      }
+      .center {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+      .heading {
+        font-size: 44px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.01em;
+      }
+      .subheading {
+        margin-top: 6px;
+        font-size: 22px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--coral);
+      }
+      .row {
+        display: flex;
+        gap: 22px;
+        justify-content: center;
+      }
+      .tile {
+        background: white;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .tile img {
+        object-fit: contain;
+      }
+      #sponsors .logo {
+        height: 38px;
+        margin-bottom: 26px;
+      }
+      #sponsors .rows {
+        margin-top: 34px;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+      #outro .logo {
+        height: 40px;
+        margin-bottom: 22px;
+      }
+      #outro .thanks {
+        font-size: 46px;
+        font-weight: 800;
+      }
+      #outro .caption {
+        margin-top: 30px;
+        font-size: 18px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--coral);
+      }
+      #outro .rows {
+        margin-top: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      #outro .url {
+        margin-top: 34px;
+        font-size: 38px;
+        font-weight: 800;
+        color: var(--coral);
+        letter-spacing: 0.01em;
+      }
+    </style>
+  </head>
+  <body>
+    <section id="intro">
+      <div class="photo"></div>
+      <div class="edge"></div>
+      <div class="panel">
+        <div class="content">
+          <img class="logo" alt="/dev/mtl" />
+          <div class="year"></div>
+          <div class="title"></div>
+          <div class="name"></div>
+        </div>
+      </div>
+      <div class="frame"></div>
+    </section>
+
+    <section id="sponsors">
+      <div class="sponsors-bg"></div>
+      <div class="stripe"></div>
+      <div class="center">
+        <img class="logo" alt="/dev/mtl" />
+        <div class="heading">Merci à nos commanditaires</div>
+        <div class="subheading">Thank you to our sponsors</div>
+        <div class="rows"></div>
+      </div>
+      <div class="frame"></div>
+    </section>
+
+    <section id="outro">
+      <div class="sponsors-bg"></div>
+      <div class="stripe"></div>
+      <div class="center">
+        <img class="logo" alt="/dev/mtl" />
+        <div class="thanks">Merci d’avoir regardé!</div>
+        <div class="caption">Merci à nos commanditaires</div>
+        <div class="rows"></div>
+        <div class="url">dev-mtl.ca</div>
+      </div>
+      <div class="frame"></div>
+    </section>
+
+    <script>
+      const easeOut = "cubic-bezier(0.22, 1, 0.36, 1)";
+      const animations = { intro: [], sponsors: [], outro: [] };
+
+      window.setup = async (data) => {
+        document
+          .querySelectorAll(".logo")
+          .forEach((img) => (img.src = data.logo));
+        document.querySelector("#intro .year").textContent = data.year;
+        document.querySelector("#intro .title").textContent = data.title;
+        document.querySelector("#intro .name").textContent = data.name;
+        if (data.lang === "en") {
+          document.documentElement.lang = "en";
+          document.querySelector("#outro .thanks").textContent =
+            "Thanks for watching!";
+          document.querySelector("#outro .caption").textContent =
+            "Thank you to our sponsors";
+        }
+        for (const id of ["sponsors", "outro"]) {
+          document.querySelector(`#${id} .rows`).append(
+            ...data.tiers.map((tier, k) => {
+              const row = document.createElement("div");
+              row.className = `row ${k === 0 ? "gold" : "silver"}`;
+              row.append(
+                ...tier.sponsors.map((s) => {
+                  const tile = document.createElement("div");
+                  tile.className = "tile";
+                  const img = document.createElement("img");
+                  img.src = s.logo;
+                  img.alt = s.name;
+                  tile.append(img);
+                  return tile;
+                }),
+              );
+              return row;
+            }),
+          );
+        }
+        await Promise.all([...document.images].map((img) => img.decode()));
+        await framePhoto(data);
+        sizeLogos();
+        // sections are hidden until shown, so nothing would request the fonts before the first frame
+        await Promise.all(
+          [
+            "800 52px Archivo",
+            "italic 800 44px Archivo",
+            "600 30px Archivo",
+          ].map((font) => document.fonts.load(font)),
+        );
+        window.FONTS_OK = [...document.fonts].some(
+          (f) => f.family.includes("Archivo") && f.status === "loaded",
+        );
+        choreograph();
+        window.READY = true;
+      };
+
+      // Where the speaker lands on screen: the middle of the photo area left visible by the diagonal panel,
+      // nudged right so whatever is beside them (their slide) shows too.
+      const PHOTO_TARGET = { x: 540, y: 380 };
+
+      // focus: the speaker's position in the photo, as fractions. zoom: 1 is the tightest crop that still
+      // covers the panel; more crops tighter around the focus.
+      async function framePhoto({
+        photo,
+        photoFocus = [0.5, 0],
+        photoZoom = 1,
+      }) {
+        const img = new Image();
+        img.src = photo;
+        await img.decode();
+        const box = document.querySelector("#intro .photo");
+        // sections are hidden until shown: measure the photo box with the intro on screen
+        const intro = document.getElementById("intro");
+        intro.classList.add("on");
+        const { width, height } = box.getBoundingClientRect();
+        intro.classList.remove("on");
+        const scale =
+          Math.max(width / img.naturalWidth, height / img.naturalHeight) *
+          photoZoom;
+        const [w, h] = [img.naturalWidth * scale, img.naturalHeight * scale];
+        const clamp = (v, min) => Math.min(0, Math.max(min, v));
+        const x = clamp(PHOTO_TARGET.x - photoFocus[0] * w, width - w);
+        const y = clamp(PHOTO_TARGET.y - photoFocus[1] * h, height - h);
+        Object.assign(box.style, {
+          backgroundImage: `url("${photo}")`,
+          backgroundSize: `${w}px ${h}px`,
+          backgroundPosition: `${x}px ${y}px`,
+        });
+        // photo pixels behind each screen pixel: under ~1.5 the photo looks soft
+        window.PHOTO_DENSITY = 1 / scale;
+      }
+
+      // Logos get the same area whatever their shape, within caps, so a portrait logo (ALTEN) weighs as
+      // much as a wide one. Every tile in a row gets the row's height.
+      const LOGO_SIZES = {
+        sponsors: {
+          gold: { area: 31000, maxW: 320, maxH: 185, pad: 16 },
+          silver: { area: 14000, maxW: 240, maxH: 80, pad: 16 },
+        },
+        outro: {
+          gold: { area: 19000, maxW: 240, maxH: 160, pad: 12 },
+          silver: { area: 9000, maxW: 190, maxH: 60, pad: 12 },
+        },
+      };
+
+      function sizeLogos() {
+        for (const [card, tiers] of Object.entries(LOGO_SIZES)) {
+          for (const [tier, { area, maxW, maxH, pad }] of Object.entries(
+            tiers,
+          )) {
+            const imgs = [
+              ...document.querySelectorAll(`#${card} .${tier} img`),
+            ];
+            const sizes = imgs.map((img) => {
+              const ratio = img.naturalWidth / img.naturalHeight;
+              const w = Math.min(Math.sqrt(area * ratio), maxW, maxH * ratio);
+              return [w, w / ratio];
+            });
+            const rowHeight = Math.max(...sizes.map(([, h]) => h)) + 2 * pad;
+            imgs.forEach((img, k) => {
+              Object.assign(img.style, {
+                width: `${sizes[k][0]}px`,
+                height: `${sizes[k][1]}px`,
+              });
+              Object.assign(img.parentElement.style, {
+                height: `${rowHeight}px`,
+                padding: `${pad}px ${pad + 10}px`,
+              });
+            });
+          }
+        }
+      }
+
+      function choreograph() {
+        const intro = (sel, keyframes, delay, duration, easing = easeOut) =>
+          animations.intro.push(
+            document
+              .querySelector(`#intro ${sel}`)
+              .animate(keyframes, { delay, duration, easing, fill: "both" }),
+          );
+        intro(
+          ".photo",
+          [{ transform: "scale(1.12)" }, { transform: "scale(1)" }],
+          0,
+          9000,
+          "ease-out",
+        );
+        intro(".photo", [{ opacity: 0 }, { opacity: 1 }], 200, 900, "ease");
+        intro(
+          ".edge",
+          [{ transform: "translateX(-100%)" }, { transform: "translateX(0)" }],
+          0,
+          900,
+        );
+        intro(
+          ".panel",
+          [{ transform: "translateX(-100%)" }, { transform: "translateX(0)" }],
+          100,
+          900,
+        );
+        intro(".frame", [{ opacity: 0 }, { opacity: 1 }], 300, 600, "ease");
+        const rise = [
+          { opacity: 0, transform: "translateY(18px)" },
+          { opacity: 1, transform: "translateY(0)" },
+        ];
+        intro(".logo", rise, 700, 600);
+        intro(".year", rise, 950, 600);
+        intro(".title", rise, 1200, 700);
+        intro(".name", rise, 1550, 700);
+
+        for (const id of ["sponsors", "outro"]) {
+          const card = document.getElementById(id);
+          const add = (el, keyframes, delay, duration) =>
+            animations[id].push(
+              el.animate(keyframes, {
+                delay,
+                duration,
+                easing: easeOut,
+                fill: "both",
+              }),
+            );
+          const header = [...card.querySelectorAll(".center > :not(.rows)")];
+          header.forEach((el, k) => add(el, rise, 150 + k * 120, 600));
+          [...card.querySelectorAll(".tile")].forEach((tile, k) =>
+            add(
+              tile,
+              [
+                { opacity: 0, transform: "scale(0.85)" },
+                { opacity: 1, transform: "scale(1)" },
+              ],
+              450 + k * 90,
+              500,
+            ),
+          );
+        }
+        Object.values(animations)
+          .flat()
+          .forEach((a) => a.pause());
+      }
+
+      window.show = (card, seconds) => {
+        document
+          .querySelectorAll("section")
+          .forEach((s) => s.classList.toggle("on", s.id === card));
+        animations[card].forEach((a) => (a.currentTime = seconds * 1000));
+      };
+    </script>
+  </body>
+</html>

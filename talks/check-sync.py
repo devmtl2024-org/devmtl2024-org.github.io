@@ -1,0 +1,52 @@
+# Audio lag and camera offset on both sides of every join of a talk video, against the recording.
+# Reads the work/joins.json that `make-talk-video.mjs sync` writes. Expect 0 ms and 0 frames everywhere.
+import json, subprocess, sys
+
+import numpy as np
+
+m = json.load(open(sys.argv[1]))
+FF, REC, FINAL = m["ffmpeg"], m["recording"], m["final"]
+RATE = 8000
+
+
+def pcm(f, start, dur):
+    out = subprocess.run([FF, "-v", "error", "-ss", f"{start:.4f}", "-i", f, "-t", str(dur), "-vn", "-ac", "1", "-ar", str(RATE), "-f", "s16le", "-"], capture_output=True).stdout
+    x = np.frombuffer(out, dtype=np.int16).astype(float)
+    return x - x.mean()
+
+
+def frames(f, start, n, rect):
+    x, y, w, h = rect
+    vf = f"crop={w}:{h}:{x}:{y},scale=100:56,format=gray"
+    out = subprocess.run([FF, "-v", "error", "-ss", f"{start:.4f}", "-i", f, "-frames:v", str(n), "-vf", vf, "-f", "rawvideo", "-"], capture_output=True).stdout
+    return np.frombuffer(out, dtype=np.uint8).reshape(-1, 56, 100).astype(float)
+
+
+def audio_lag(final_at, rec_at):
+    a, b = pcm(FINAL, final_at, 1.5), pcm(REC, rec_at - 0.25, 2.0)
+    c = np.correlate(b, a, "valid")
+    corr = c.max() / (np.linalg.norm(a) * np.linalg.norm(b) + 1e-9) * 2
+    return (np.argmax(c) - 0.25 * RATE) / RATE * 1000, corr
+
+
+def picture_offset(final_at, rec_at):
+    a, b = frames(FINAL, final_at, 12, m["pip"]), frames(REC, rec_at - 4 / 24, 20, m["camera"])
+    errors = [np.mean((a - b[k : k + 12]) ** 2) for k in range(9)]
+    return int(np.argmin(errors)) - 4, min(errors)
+
+
+segments = m["segments"]
+t = m["talkAt"]
+bad = 0
+for i, (start, end) in enumerate(segments):
+    t += end - start
+    if i == len(segments) - 1:
+        break
+    next_start = segments[i + 1][0]
+    for side, final_at, rec_at in (("before", t - 2.0, end - 2.0), ("after ", t + 0.6, next_start + 0.6)):
+        lag, corr = audio_lag(final_at, rec_at)
+        offset, mse = picture_offset(final_at, rec_at)
+        bad += abs(lag) > 1 or offset != 0
+        print(f"join {i + 1} at {t:8.3f} s {side}: audio {lag:+5.1f} ms (corr {corr:.2f}), camera {offset:+d} frames (mse {mse:.1f})")
+print("no join is out of sync" if bad == 0 else f"{bad} measurements out of sync")
+sys.exit(1 if bad else 0)

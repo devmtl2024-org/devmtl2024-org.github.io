@@ -21,14 +21,15 @@ yarn badges       # Printer files: badges with vCard QR + roll-up → badges/pou
 
 Each folder has a README with the recipe for the next edition. None of them is built or deployed.
 
-| Folder / script                          | What it makes                                                                        |
-| ---------------------------------------- | ------------------------------------------------------------------------------------ |
-| `video/`                                 | Promo reel from the site's content (`yarn video`)                                    |
-| `signage/`                               | Venue TV slides and room posters (`yarn signage`)                                    |
-| `badges/`                                | Printer files: badges with vCard QR and roll-up (`yarn badges`), Python + Playwright |
-| `badges/verify.py`                       | Decodes every badge QR and checks the printed names                                  |
-| `badges/checkin.py`                      | Reception list of participant tickets, in badge order                                |
-| `scripts/export-schedule-to-markdown.js` | `schedule-export-<year>.md` (`yarn export-schedule`)                                 |
+| Folder / script                          | What it makes                                                                              |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `video/`                                 | Promo reel from the site's content (`yarn video`)                                          |
+| `signage/`                               | Venue TV slides and room posters (`yarn signage`)                                          |
+| `badges/`                                | Printer files: badges with vCard QR and roll-up (`yarn badges`), Python + Playwright       |
+| `badges/verify.py`                       | Decodes every badge QR and checks the printed names                                        |
+| `badges/checkin.py`                      | Reception list of participant tickets, in badge order                                      |
+| `talks/`                                 | YouTube video of each talk from its Meet recording (recipe in `.claude/skills/talk-video`) |
+| `scripts/export-schedule-to-markdown.js` | `schedule-export-<year>.md` (`yarn export-schedule`)                                       |
 
 **Workers Builds checks branch builds:** `yarn build:ci` runs typecheck → lint → tests → build → Cloudflare deployment dry run.
 Pushes to `main` deploy to production; other branches update native Cloudflare Previews
