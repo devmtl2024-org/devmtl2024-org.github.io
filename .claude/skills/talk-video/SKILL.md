@@ -158,8 +158,7 @@ Start with `## Notes à vérifier avant publication`, then one bullet per headin
   cut with its time in the final video and what it removed;
 - **Mise en page:** the rectangles and the overlaps;
 - **Chapitres;**
-- **Sous-titres:** automatic, not reviewed, with the misheard names you noticed (speaker, sponsors,
-  jargon);
+- **Sous-titres:** proofread (step 9), with the cues you could not settle and their timecodes;
 - **Photo:** the source, and whether you confirmed it's the speaker;
 - **Commanditaires:** Or + Argent only.
 
@@ -171,15 +170,32 @@ Thomas's notes are a good example: `talks/example-2026-thomas/notes.md`.
    - The title must fit.
    - The photo must be sharp: the script warns below 1.5 photo pixels per screen pixel.
    - Every logo must be legible.
-   - Use an event photo if the folder has one: crop it on the speaker with `--photo-focus x,y
---photo-zoom n`. Otherwise the site photo is used.
+   - Use an event photo if the folder has one: crop it on the speaker with
+     `--photo-focus x,y --photo-zoom n`. Otherwise the site photo is used.
 2. Run `cards` and then `audio`.
 3. Run `video --only head,1-body`, then `video --only 2-body,3-body,tail`, and so on.
    - Each body piece covers about 1000 s and encodes in 1–2.5 min.
    - The final file is joined once every piece exists.
 4. Run `docs`, which writes `youtube.md` and the `.srt` on the final timeline.
 
-### 9. Verify before reporting (measure, don't assume)
+### 9. Proofread the subtitles
+
+The subtitles go up with the video, so proofread them before the upload, not after. On the pilot,
+whisper misheard about 65 of 595 cues.
+
+1. Keep the raw file: copy `<slug>.<lang>.srt` to `work/<slug>.<lang>.raw.srt`.
+2. Read every cue (number plus text, without the timecodes) and fix:
+   - the speaker's, sponsors' and communities' names;
+   - the talk's jargon and slide text: check it against the slide frames (« Bonval, Contexte, MD »
+     was `docs/brumeval-context.md`);
+   - garbled phrases whose meaning is clear from context.
+3. Keep the speaker's own words, even franglais: « feeder son AI », « l'AI ».
+4. Write the fixes as a list of `(cue number, wrong text, right text)` in `work/srt-fixes.py`, and
+   apply them with a script that asserts each wrong text is present. `docs` rewrites the `.srt`, so
+   re-run that script whenever you re-run `docs`.
+5. List the cues you cannot settle without listening, with their timecode and text, for Nicolas.
+
+### 10. Verify before reporting (measure, don't assume)
 
 Check the file, the sound and the sync:
 
@@ -196,7 +212,7 @@ Check the frames:
 - a frame at every chapter timestamp, each on its intended slide, in one sheet;
 - the intro, the sponsor card, just after the wipe, the last talk frame and the outro.
 
-### 10. Report
+### 11. Report
 
 Give Nicolas, briefly:
 
@@ -206,6 +222,7 @@ Give Nicolas, briefly:
 - the candidates you skipped and why;
 - the chapters;
 - the overlaps;
+- the subtitle cues left to check by ear;
 - the check-sheet paths.
 
 Tag every claim VERIFIED (with how) or ASSUMED.
