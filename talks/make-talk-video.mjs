@@ -621,6 +621,7 @@ async function docs() {
     speaker.description.trim(),
     "",
     link ? `${speaker.name} - ${link}` : speaker.name,
+    ...(speaker.bio ? [speaker.bio.trim()] : []),
     "",
     ...chapters().map(({ at, label }) => `${timestamp(at)} ${label}`),
     "```",

@@ -20,7 +20,7 @@ feedback). Follow it rather than re-deriving the style.
 - **Talk folder:** `~/Downloads/dev-mtl/recordings/<n> - <name>/`. It holds the Meet recording
   (`… Track FR|EN <title> … Recording.mp4`) and sometimes an event photo Nicolas dropped there
   (`IMG_*.jpg`, `PXL_*.jpg`).
-- **Talk metadata:** `src/assets/speakers-{year}/<slug>.json` (title, description, LinkedIn). Read it,
+- **Talk metadata:** `src/assets/speakers-{year}/<slug>.json` (title, description, bio, LinkedIn). Read it,
   never edit it while making the video.
 - **Language:** the track in the file name: `Track FR` → `--lang fr`, `Track EN` → `--lang en`. It
   sets the whisper language, the subtitle file name and the outro card text.
