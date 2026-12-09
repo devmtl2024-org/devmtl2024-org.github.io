@@ -4,8 +4,8 @@
     "en": "Since we started /dev/mtl in 2024, our goal has been to create a non-profit event that brings together the local tech communities. We firmly believe that transparency is essential to building a strong community. That's why we publish all our data here, to make it easier for communities that want to learn from our experience."
   },
   "methodology": {
-    "fr": "Tous les chiffres ci-dessous sont en dollars canadiens (CAD). Les montants peuvent évoluer au fil des ans à mesure que le contexte évolue. Par exemple, la première édition en 2024 avait environ 60 participants, tandis que nous avons eu 120 participants en 2025.",
-    "en": "All figures below are in Canadian dollars (CAD). Amounts may change from year to year as the context changes. For example, the first edition in 2024 had around 60 attendees, while we had 120 attendees in 2025."
+    "fr": "Tous les chiffres ci-dessous sont en dollars canadiens (CAD). Les montants peuvent évoluer au fil des ans à mesure que le contexte évolue. Par exemple, la première édition en 2024 avait environ 60 participants, tandis que nous avons eu 120 participants en 2025 et environ 160 en 2026.",
+    "en": "All figures below are in Canadian dollars (CAD). Amounts may change from year to year as the context changes. For example, the first edition in 2024 had around 60 attendees, while we had 120 attendees in 2025 and around 160 in 2026."
   },
   "years": [
     {
@@ -46,6 +46,26 @@
       "notes": {
         "en": "Second edition of /dev/mtl, with sponsors, hosted by ETS Formation. The ~3k$ surplus will be used to create an OBNL and prepare /dev/mtl 2026.",
         "fr": "Seconde édition de /dev/mtl, avec commanditaire, hébergée à l'ÉTS Formation. L'excédent de ~3k$ sera utilisé pour créer une OBNL et préparer /dev/mtl 2026."
+      }
+    },
+    {
+      "year": 2026,
+      "budget": 19500,
+      "income": {
+        "sponsors": 16850,
+        "tickets": 5605
+      },
+      "expenses": {
+        "venue": 10256,
+        "speakers": 779,
+        "catering": 4758,
+        "marketing": 260,
+        "equipment": 1097,
+        "other": 44
+      },
+      "notes": {
+        "en": "Third edition of /dev/mtl, the first one run by our non-profit, at Concordia University with ~160 attendees. The ~5.3k$ surplus will be used to prepare /dev/mtl 2027.",
+        "fr": "Troisième édition de /dev/mtl, la première portée par notre OBNL, à l'Université Concordia avec ~160 participants. L'excédent de ~5,3k$ servira à préparer /dev/mtl 2027."
       }
     }
   ]
