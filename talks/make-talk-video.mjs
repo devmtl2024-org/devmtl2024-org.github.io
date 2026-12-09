@@ -605,6 +605,7 @@ function wipe(offset) {
 }
 
 async function docs() {
+  const link = speakerLink();
   const md = [
     "# YouTube",
     "",
@@ -619,7 +620,7 @@ async function docs() {
     "",
     speaker.description.trim(),
     "",
-    `${speaker.name} - ${speaker.linkedin ?? speaker.website ?? `https://github.com/${speaker.github}`}`,
+    link ? `${speaker.name} - ${link}` : speaker.name,
     "",
     ...chapters().map(({ at, label }) => `${timestamp(at)} ${label}`),
     "```",
@@ -640,6 +641,16 @@ async function docs() {
   console.log(
     `youtube.md${srt ? ` and ${slug}.${LANG}.srt` : ""} written in ${OUTDIR}`,
   );
+}
+
+function speakerLink() {
+  if (speaker.linkedin) {
+    return speaker.linkedin;
+  }
+  if (speaker.website) {
+    return speaker.website;
+  }
+  return speaker.github ? `https://github.com/${speaker.github}` : null;
 }
 
 function chapters() {
