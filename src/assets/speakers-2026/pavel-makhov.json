@@ -8,7 +8,7 @@
   "track": 2,
   "title": "API Development: Shifting from Code-First to Design-First",
   "description": "Migrating from code-first to design-first API development dramatically improved our team's workflow and API quality across dozens of microservices. We'll explore collaborative OpenAPI workflows, automated validation pipelines, and automated governance strategies that eliminated API inconsistencies and breaking changes. You'll learn practical migration steps, proven tooling, and adoption frameworks that work across languages and team sizes.",
-  "github": null,
-  "linkedin": null,
+  "github": "streetturtle",
+  "linkedin": "https://www.linkedin.com/in/streetturtle",
   "website": null
 }
