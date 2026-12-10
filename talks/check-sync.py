@@ -6,6 +6,8 @@ import numpy as np
 
 m = json.load(open(sys.argv[1]))
 FF, REC, FINAL = m["ffmpeg"], m["recording"], m["final"]
+# the sound can come from a cleaned copy of REC, on the same timeline
+AUDIO = m.get("audio", REC)
 # recording seconds minus SHIFT: the time in REC, a separate camera file on the EN track
 SHIFT = m.get("shift", 0)
 RATE = 8000
@@ -32,7 +34,7 @@ def frames(f, start, n, rect):
 
 
 def audio_lag(final_at, rec_at):
-    a, b = pcm(FINAL, final_at, 1.5), pcm(REC, rec_at - SHIFT - 0.25, 2.0)
+    a, b = pcm(FINAL, final_at, 1.5), pcm(AUDIO, rec_at - SHIFT - 0.25, 2.0)
     c = np.correlate(b, a, "valid")
     corr = c.max() / (np.linalg.norm(a) * np.linalg.norm(b) + 1e-9) * 2
     return (np.argmax(c) - 0.25 * RATE) / RATE * 1000, corr

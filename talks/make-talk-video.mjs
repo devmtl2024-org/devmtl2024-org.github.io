@@ -5,7 +5,7 @@
 //   node make-talk-video.mjs <step> --speaker <json> --recording <mp4> --in <s> [--out <s>] [--cut <a-b,c-d>] [--photo <img>]
 //     [--slide x,y,w,h --camera x,y,w,h --camera-crop x,y,w,h --pip-width 272 --pip-margin 16 --pip-border 2]
 //     [--photo-focus <x,y fractions>] [--photo-zoom <n>] [--outdir <dir>] [--chapters <tsv>] [--notes <md>] [--chunk <k>] [--only <pieces>] [--site <website repo>] [--lang fr|en] [--slide-at "a-b=x,y,w,h;…"]
-//     [--camera-file <mp4> --camera-offset <s>]
+//     [--camera-file <mp4> --camera-offset <s>] [--audio-file <wav, on the timeline of --camera-file or the recording>]
 //
 //   transcribe [--chunk k]  French transcript of the talk with whisper-cpp, 15-min chunks (~2.5 min each)
 //   cards [--stills 1]      intro, sponsor and outro cards + thumbnail.png (headless Chromium);
@@ -82,6 +82,10 @@ const cameraFile = opts["camera-file"]
 const cameraOffset = Number(opts["camera-offset"] ?? 0);
 // the file that holds the talk's sound and camera, and where a recording time falls in it
 const source = cameraFile ?? recording;
+// --audio-file: the talk's sound after cleanup (another room bleeding into the phone), on the same timeline as that file
+const audioSource = opts["audio-file"]
+  ? path.resolve(opts["audio-file"])
+  : source;
 const sourceTime = (recordingSeconds) =>
   snap(recordingSeconds - (cameraFile ? cameraOffset : 0));
 const sourceEnd = cameraFile
@@ -359,7 +363,7 @@ async function audio() {
       "-t",
       to - from,
       "-i",
-      source,
+      audioSource,
     ]),
     "-filter_complex",
     [
@@ -856,6 +860,7 @@ function sync() {
       ffmpeg: FFMPEG,
       // with --camera-file, sound and camera are checked against it: recording seconds minus shift
       recording: source,
+      audio: audioSource,
       shift: cameraFile ? cameraOffset : 0,
       final: path.join(OUTDIR, `${slug}-youtube.mp4`),
       talkAt: TALK_AT,
