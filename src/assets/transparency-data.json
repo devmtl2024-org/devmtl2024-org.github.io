@@ -59,13 +59,13 @@
         "venue": 10256,
         "speakers": 779,
         "catering": 4758,
-        "marketing": 260,
+        "marketing": 328,
         "equipment": 1097,
-        "other": 44
+        "other": 243
       },
       "notes": {
-        "en": "Third edition of /dev/mtl, the first one run by our non-profit, at Concordia University with ~160 attendees. The ~5.3k$ surplus will be used to prepare /dev/mtl 2027.",
-        "fr": "Troisième édition de /dev/mtl, la première portée par notre OBNL, à l'Université Concordia avec ~160 participants. L'excédent de ~5,3k$ servira à préparer /dev/mtl 2027."
+        "en": "Third edition of /dev/mtl, the first one run by our non-profit, at Concordia University with ~160 attendees. The ~5k$ surplus will be used to prepare /dev/mtl 2027.",
+        "fr": "Troisième édition de /dev/mtl, la première portée par notre OBNL, à l'Université Concordia avec ~160 participants. L'excédent de ~5k$ servira à préparer /dev/mtl 2027."
       }
     }
   ]
