@@ -307,5 +307,9 @@ the question « Are you OK with us publishing it on our channel? ». Use Spark's
 
 - Make the video public and fill `videoLink` in the speaker's JSON.
 - Add the edition's playlist to the site.
-- Clean `work/`: move its media to the Trash, and keep the scripts, the notes and any file `args.sh`
-  points to (`--audio-file`), so the video can be rendered again.
+- Move the raw recordings (the Meet file and the phone file) and every media file left in `work/`
+  to the Trash. Keep the final video, the photos, the scripts and the notes. Nicolas empties the
+  Trash himself.
+
+Until the speaker approves, keep the raw recordings and any file `args.sh` points to
+(`--audio-file`): the speaker may ask for a change that needs a new render.
