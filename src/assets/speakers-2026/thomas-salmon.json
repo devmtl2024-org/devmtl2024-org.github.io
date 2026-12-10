@@ -9,5 +9,6 @@
   "description": "On parle beaucoup de prompt engineering. Pourtant, dans un projet réel, le problème est rarement le prompt.\n\nPourquoi une IA invente-t-elle des règles métier ? Pourquoi propose-t-elle une architecture qui ne correspond pas à votre contexte ? Pourquoi semble-t-elle \"halluciner\" ?\n\nCertainement pas parce que le modèle est mauvais.\nIl lui manque souvent ce que nous avons dans nos esprits: un langage commun, des décisions explicites et une compréhension partagée du métier.\n\nDans ce talk, nous verrons comment des pratiques comme l'Event Storming, l'Example Mapping, les ADR ou le Domain-Driven Design peuvent devenir de véritables outils de Context Engineering et enfin permettre de générer du code fiable reflétant véritablement le métier.",
   "github": null,
   "linkedin": "https://www.linkedin.com/in/thomas-salmon-7087a943",
-  "website": null
+  "website": null,
+  "videoLink": "https://youtu.be/ukS0l3b9OFA"
 }
