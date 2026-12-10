@@ -30,6 +30,15 @@ feedback). Follow it rather than re-deriving the style.
   phone, the slides from Meet. Measure the offset by matching slide changes on the projected screen
   in the phone video with Meet's share, and confirm it by eye early and late in the talk. `--camera`
   is then a rect of the phone frame. Zack's `work/args.sh` (`2 - Zack`) is the example.
+- **Sound from the room next door:** the phone also picks up the neighbouring room. Measure it before
+  editing. What helped in 2026 (Dwayne): energy-driven suppression, 2.5–5 dB down
+  (`8 - Dwayne/work/bleed-test/`, the `after-fort` setting), passed as `--audio-file` (on the timeline
+  of `--camera-file`, or of the recording without it). Echo cancellation against the other room's Meet
+  audio did nothing. Nicolas found every dereverb and denoise worse (Carl, Sébastien): don't offer
+  more cleanup. When the other talk drowns out the speaker for a whole stretch, start later or cut it,
+  and open the description with a one-line note (Pavel, David).
+- **Sound that stops early** (the phone died: Reza): end on the last complete sentence and open the
+  description with a note saying where the recording stops.
 - **Per-talk instructions:** each talk has a Notion task in the project « Organiser /dev/mtl 2026 »
   (for example: a part to cut, a consent to confirm before publishing). The orchestrator reads it and
   passes it on in the brief.
@@ -125,6 +134,9 @@ earlier, delete `work/whisper/` and transcribe again.
 - story dialogue that happens to contain « désolé »;
 - a correction in the middle of continuous speech, which leaves no gap to cut in.
 
+Exception: when another room's sound covers an audience exchange, offer Nicolas the cut of the whole
+exchange, from the speaker's last line before it (David, 40:38).
+
 A clean join means:
 
 - both cut points sit in speech gaps and no word is cut;
@@ -185,6 +197,9 @@ Thomas's notes are a good example: `talks/example-2026-thomas/notes.md`.
 3. Run `video --only head,1-body`, then `video --only 2-body,3-body,tail`, and so on.
    - Each body piece covers about 1000 s and encodes in 1–2.5 min.
    - The final file is joined once every piece exists.
+   - **Re-render after changing `--cut`:** the piece boundaries move, and `--only` silently reuses the
+     old pieces that still exist (David's file came out 22 s too long). Delete every piece in
+     `work/pieces/` from the first changed one, and check the `expected` duration the join prints.
 4. Run `docs`, which writes `youtube.md` and the `.srt` on the final timeline.
 
 ### 9. Proofread the subtitles
@@ -202,7 +217,17 @@ whisper misheard about 65 of 595 cues.
 4. Write the fixes as a list of `(cue number, wrong text, right text)` in `work/srt-fixes.py`, and
    apply them with a script that asserts each wrong text is present. `docs` rewrites the `.srt`, so
    re-run that script whenever you re-run `docs`.
-5. List the cues you cannot settle without listening, with their timecode and text, for Nicolas.
+5. Also drop stutters, repeated words, false starts and filler, keeping the meaning
+   (« to use to use use your imagination » → « to use your imagination »). Mark audience lines with
+   « - ».
+6. List the cues you cannot settle without listening, with their timecode and text, for Nicolas, in
+   `sous-titres-a-verifier.md`. Show him the whole list as one table: he answers all of it at once.
+   « correct » keeps the text, « piste » takes your suggestion, anything else is his wording.
+7. Apply his answers in `work/nicolas-fixes.py`, matched on cue text and run after `srt-fixes.py`
+   (`5 - David/work/` has both, and `work/docs.sh` chains `docs` and the fixes).
+8. If a cut is added after the proofread, the raw cue numbers move. Keep the old raw file, run the
+   fixes on it, then shift the result onto the new timeline (`5 - David/work/cut-4111.py`) rather
+   than renumbering the fixes.
 
 ### 10. Verify before reporting (measure, don't assume)
 
@@ -256,8 +281,31 @@ On the M-series Mac used in 2026, one talk took about 12 min of machine time:
 
 Two talks at once share the GPU, so expect each to run slower.
 
-## After upload
+## Upload
 
-- Fill `videoLink` in the speaker's JSON.
+Nicolas picks every file in YouTube Studio himself (the browser pane can't upload) and ticks the
+attestations. You fill the rest in the built-in browser:
+
+- **Channel:** Studio may open on Nicolas's personal channel. Before the upload,
+  `ytcfg.get('CHANNEL_ID')` must be the « Conference Dev MTL » channel. Open
+  `https://studio.youtube.com/channel/<id>/videos/upload?d=ud`.
+- **Title:** « Talk − Speaker » (U+2212). **Description:** from `youtube.md`. `docs` leaves out the
+  bio, so add it by hand. When the site's description or bio is still the CFP placeholder, rewrite
+  the description from the talk as given and leave the bio out (Reza).
+- **Settings:** not made for kids, the edition's playlist, the talk's language. No end screen: it
+  would cover the sponsor logos.
+- **Visibility: unlisted** until the speaker approves. Wait for YouTube's checks to finish before
+  saving.
+- **Check after saving:** `youtube.com/oembed?url=…` must return the conference channel as
+  `author_name`, and the Éléments vidéo row must show the subtitle language.
+
+Then draft the approval email in the speaker's thread: the link, what was cut or what went wrong, and
+the question « Are you OK with us publishing it on our channel? ». Use Spark's format (`<div>` with
+`<br /><br />`, not `<p>`).
+
+## After the speaker approves
+
+- Make the video public and fill `videoLink` in the speaker's JSON.
 - Add the edition's playlist to the site.
-- Once Nicolas confirms the upload, delete the talk's `work/` folder.
+- Clean `work/`: move its media to the Trash, and keep the scripts, the notes and any file `args.sh`
+  points to (`--audio-file`), so the video can be rendered again.
