@@ -24,6 +24,12 @@ feedback). Follow it rather than re-deriving the style.
   never edit it while making the video.
 - **Language:** the track in the file name: `Track FR` → `--lang fr`, `Track EN` → `--lang en`. It
   sets the whisper language, the subtitle file name and the outro card text.
+- **EN track (2026):** Meet's sound is silent and Meet has no camera. A phone filmed the speaker
+  with sound (`N-audio+camera-<name>.mp4`, portrait). Pass it as `--camera-file` with
+  `--camera-offset` (the recording's time at the phone file's start): sound and camera come from the
+  phone, the slides from Meet. Measure the offset by matching slide changes on the projected screen
+  in the phone video with Meet's share, and confirm it by eye early and late in the talk. `--camera`
+  is then a rect of the phone frame. Zack's `work/args.sh` (`2 - Zack`) is the example.
 - **Per-talk instructions:** each talk has a Notion task in the project « Organiser /dev/mtl 2026 »
   (for example: a part to cut, a consent to confirm before publishing). The orchestrator reads it and
   passes it on in the brief.

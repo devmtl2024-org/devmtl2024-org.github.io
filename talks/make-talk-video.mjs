@@ -5,6 +5,7 @@
 //   node make-talk-video.mjs <step> --speaker <json> --recording <mp4> --in <s> [--out <s>] [--cut <a-b,c-d>] [--photo <img>]
 //     [--slide x,y,w,h --camera x,y,w,h --camera-crop x,y,w,h --pip-width 272 --pip-margin 16 --pip-border 2]
 //     [--photo-focus <x,y fractions>] [--photo-zoom <n>] [--outdir <dir>] [--chapters <tsv>] [--notes <md>] [--chunk <k>] [--only <pieces>] [--site <website repo>] [--lang fr|en] [--slide-at "a-b=x,y,w,h;…"]
+//     [--camera-file <mp4> --camera-offset <s>]
 //
 //   transcribe [--chunk k]  French transcript of the talk with whisper-cpp, 15-min chunks (~2.5 min each)
 //   cards [--stills 1]      intro, sponsor and outro cards + thumbnail.png (headless Chromium);
@@ -73,8 +74,28 @@ const OUTDIR = path.resolve(opts.outdir ?? path.dirname(recording));
 const WORK = path.join(OUTDIR, "work");
 fs.mkdirSync(WORK, { recursive: true });
 const recordingDuration = probeDuration(recording);
+// --camera-file: the speaker filmed on another device with its own sound (2026 EN track: a phone,
+// Meet's sound is silent). --camera-offset: the recording's time at that file's start.
+const cameraFile = opts["camera-file"]
+  ? path.resolve(opts["camera-file"])
+  : null;
+const cameraOffset = Number(opts["camera-offset"] ?? 0);
+// the file that holds the talk's sound and camera, and where a recording time falls in it
+const source = cameraFile ?? recording;
+const sourceTime = (recordingSeconds) =>
+  snap(recordingSeconds - (cameraFile ? cameraOffset : 0));
+const sourceEnd = cameraFile
+  ? cameraOffset + probeDuration(cameraFile)
+  : recordingDuration;
 const trimIn = snap(Number(required("in")));
-const trimOut = snap(Number(opts.out ?? recordingDuration));
+const trimOut = snap(
+  Number(opts.out ?? Math.min(recordingDuration, sourceEnd)),
+);
+if (cameraFile && (trimIn < cameraOffset || trimOut > sourceEnd)) {
+  throw new Error(
+    `--camera-file covers ${cameraOffset}-${sourceEnd.toFixed(3)}s of the recording: --in and --out must fall inside`,
+  );
+}
 // --slide-at "a-b=x,y,w,h;c-d=x,y,w,h" overrides --slide between recording seconds a and b, e.g. to
 // crop a Keynote editor down to the slide but keep the whole screen during a live-coding demo
 const slideChanges = (opts["slide-at"] ?? "")
@@ -134,9 +155,9 @@ async function transcribe() {
   if (!fs.existsSync(wav)) {
     ffmpeg([
       "-ss",
-      trimIn,
+      sourceTime(trimIn),
       "-i",
-      recording,
+      source,
       "-vn",
       "-ar",
       16000,
@@ -149,7 +170,7 @@ async function transcribe() {
     fs.writeFileSync(origin, JSON.stringify({ in: trimIn }));
   }
   const transcribedFrom = JSON.parse(fs.readFileSync(origin, "utf8")).in;
-  const chunks = Math.ceil((recordingDuration - transcribedFrom) / CHUNK);
+  const chunks = Math.ceil((sourceEnd - transcribedFrom) / CHUNK);
   const todo =
     opts.chunk === undefined ? [...Array(chunks).keys()] : [Number(opts.chunk)];
   for (const k of todo) {
@@ -334,11 +355,11 @@ async function audio() {
     outroMusic,
     ...segments.flatMap(([from, to]) => [
       "-ss",
-      from,
+      sourceTime(from),
       "-t",
       to - from,
       "-i",
-      recording,
+      source,
     ]),
     "-filter_complex",
     [
@@ -422,6 +443,7 @@ async function video() {
       EDGE,
       "-i",
       recording,
+      ...cameraInput(segments[0][0], EDGE),
       "-filter_complex",
       [
         `[0:v]${prep}[intro]`,
@@ -430,6 +452,7 @@ async function video() {
           "2:v",
           "talk",
           slideAt(segments[0][0], segments[0][0] + EDGE),
+          "3:v",
         ),
         `[intro][sponsors]${wipe(INTRO - WIPE)}[v1]`,
         `[v1][talk]${wipe(TALK_AT)}[v]`,
@@ -458,11 +481,21 @@ async function video() {
   const bodies = bodySpans.map(([from, to, hold], k) => {
     // the last `hold` seconds repeat the frame before them, so the picture cuts earlier than the sound
     const filter = hold
-      ? `[0:v]trim=end_frame=${Math.round((to - from - hold) * FPS)}[t];${talkLayout("t", "l", slideAt(from, to))};[l]tpad=stop_mode=clone:stop_duration=${hold}[v]`
-      : talkLayout("0:v", "v", slideAt(from, to));
+      ? `${talkLayout("0:v", "l", slideAt(from, to), "1:v")};[l]trim=end_frame=${Math.round((to - from - hold) * FPS)},tpad=stop_mode=clone:stop_duration=${hold}[v]`
+      : talkLayout("0:v", "v", slideAt(from, to), "1:v");
     return piece(
       `${k + 1}-body`,
-      ["-ss", from, "-i", recording, "-filter_complex", filter, "-map", "[v]"],
+      [
+        "-ss",
+        from,
+        "-i",
+        recording,
+        ...cameraInput(from),
+        "-filter_complex",
+        filter,
+        "-map",
+        "[v]",
+      ],
       to - from,
     );
   });
@@ -480,9 +513,10 @@ async function video() {
       recording,
       "-i",
       path.join(WORK, "card-outro.mp4"),
+      ...cameraInput(trimOut - EDGE, EDGE),
       "-filter_complex",
       [
-        talkLayout("0:v", "talk", slideAt(trimOut - EDGE, trimOut)),
+        talkLayout("0:v", "talk", slideAt(trimOut - EDGE, trimOut), "2:v"),
         `[1:v]${prep}[outro]`,
         `[talk][outro]${wipe(EDGE - WIPE)}[v]`,
       ].join(";"),
@@ -535,6 +569,20 @@ async function video() {
   );
 }
 
+// the --camera-file input for a span of the recording, after the inputs the filter already numbers
+function cameraInput(from, seconds) {
+  if (!cameraFile) {
+    return [];
+  }
+  return [
+    "-ss",
+    sourceTime(from),
+    ...(seconds ? ["-t", seconds] : []),
+    "-i",
+    cameraFile,
+  ];
+}
+
 function slideAt(from, to) {
   const crossed = slideChanges
     .flatMap((c) => [c.from, c.to])
@@ -566,8 +614,9 @@ function splitAtSlideChanges([from, to, hold]) {
 // the speaker in a small picture-in-picture, bottom right, with a thin coral border. --camera-crop x,y,w,h
 // (inside the camera tile) zooms on the speaker; --pip-width (272, about 21% of the frame),
 // --pip-margin (16) and --pip-border (2) tune it.
-// Without --slide, the recording is used as is.
-function talkLayout(input, output, slide = opts.slide) {
+// Without --slide, the recording is used as is. With --camera-file, --camera is a rect of that file,
+// read from the `cameraStream` input.
+function talkLayout(input, output, slide = opts.slide, cameraStream) {
   if (!slide) {
     return `[${input}]${prep}[${output}]`;
   }
@@ -584,7 +633,9 @@ function talkLayout(input, output, slide = opts.slide) {
     : rect(opts.camera);
   const { pipW, pipH, border, pipX, pipY } = pipBox();
   return [
-    `[${input}]split=2[${output}_s][${output}_c]`,
+    cameraFile
+      ? `[${input}]null[${output}_s];[${cameraStream}]${prep}[${output}_c]`
+      : `[${input}]split=2[${output}_s][${output}_c]`,
     `[${output}_s]${slides}[${output}_sl]`,
     `[${output}_c]${camera},scale=${pipW}:${pipH}:flags=lanczos,pad=${pipW + 2 * border}:${pipH + 2 * border}:${border}:${border}:color=0xff9b62[${output}_pip]`,
     `[${output}_sl][${output}_pip]overlay=${pipX}:${pipY},${prep}[${output}]`,
@@ -803,7 +854,9 @@ function sync() {
     manifest,
     JSON.stringify({
       ffmpeg: FFMPEG,
-      recording,
+      // with --camera-file, sound and camera are checked against it: recording seconds minus shift
+      recording: source,
+      shift: cameraFile ? cameraOffset : 0,
       final: path.join(OUTDIR, `${slug}-youtube.mp4`),
       talkAt: TALK_AT,
       segments: segments.map(([from, to]) => [from, to]),
