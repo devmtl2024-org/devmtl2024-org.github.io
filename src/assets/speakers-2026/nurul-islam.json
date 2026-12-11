@@ -10,5 +10,6 @@
   "description": "Are you having trouble keeping track of your state between processes? Are you losing your messages in the void? Have you ever opened the fridge and forgotten why you were there? Just like everything else, Elixir has a solution for you: GenServers (well maybe not the last one). In this talk we’ll take a brief introduction to one of the core concepts of Elixir and show how it fits into the Elixir ecosystem.",
   "github": null,
   "linkedin": "https://www.linkedin.com/in/nishojib/",
-  "website": null
+  "website": null,
+  "videoLink": "https://youtu.be/quCKATIEH-o"
 }
