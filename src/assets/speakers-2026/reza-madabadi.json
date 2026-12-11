@@ -1,13 +1,14 @@
 {
   "name": "Reza Madabadi",
-  "bio": "Dev that likes to thinker. Now I got an AI assistant !~\nI'll update this bio if I get picked.",
-  "position": "Ai or not, your system will break.",
+  "bio": "Reza Madabadi is a backend developer in Montréal with 10+ years in tech, most of it building and keeping distributed systems alive in Java and Kotlin. A former programming teacher, he loves turning messy production stories into lessons anyone can use.",
+  "position": "Backend developer",
   "image": "speakers-2026/reza-madabadi.jpg",
   "time": "2026-11-27T15:15:00",
   "track": 2,
   "title": "Your system will break. It just depends when.",
-  "description": "Every system you build will fail. Not if but when and how badly.\nIn this session, I want to go over with the public a few I have seen and discuss them (5 min each). \nI still have to plan this but I am thinking of the following:\n- N+1 database & distributed services\n- Thundering herd\n- fan-out explosions\n- retry storms\n- Dual Write Problem. \n- Some other ones. \n\nI would like to try to get the audience involved in solutions. With every solution planting the seed of the next problem. \n\nIn the end, walk with a mental map of failures modes, the vocabulary and the wisdom to choose which problems you'd rather have.",
+  "description": "Every system you build will fail. Not if, but when, and how badly.\n\nIn this interactive session, Reza walks the room through failures he has seen, one scenario at a time: a slow page caused by N+1 queries, a cache that freezes everything when it expires, and a morning rush that turns retries into a storm. For each one, the audience proposes fixes, and every fix plants the seed of the next problem.\n\nYou'll leave with a mental map of failure modes, the vocabulary to name them, and the judgment to choose which problems you'd rather have.",
   "github": null,
   "linkedin": "https://www.linkedin.com/in/rezamadabadi/",
-  "website": null
+  "website": null,
+  "videoLink": "https://youtu.be/59GB7NCFNBU"
 }
