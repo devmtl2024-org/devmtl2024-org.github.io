@@ -9,5 +9,6 @@
   "description": "Et si une IA pouvait se souvenir des personnes, des lieux, des projets et des relations pendant des mois?\n\nDans cette session, nous allons vous présenter un vrai robot fonctionnant avec une mémoire à base de graphes, construite avec Neo4j et tout un écosystème d'agents IA.\n\nNous verrons pourquoi les bases de données vectorielles ne suffisent pas pour la mémoire à long terme, comment les relations d'un graphe changent la façon dont un agent raisonne, et comment un robot physique peut apprendre en continu de ses interactions.\n\nUn talk pratique, avec des démos en direct, des schémas d'architecture et les leçons tirées de la construction de tout ça à partir de zéro.\n\n• Découvrir Reachy\n• Connecter les souvenirs entre eux\n• Interroger le graphe",
   "github": null,
   "linkedin": "https://www.linkedin.com/in/damiensoichet/",
-  "website": null
+  "website": null,
+  "videoLink": "https://youtu.be/ApXSXSEHcj4"
 }
