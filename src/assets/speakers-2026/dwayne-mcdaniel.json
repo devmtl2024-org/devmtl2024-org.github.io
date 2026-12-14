@@ -9,5 +9,6 @@
   "description": "Attackers have always targeted developers because developers sit closest to the systems that build, ship, and operate software. Unlike most employees, a single developer's laptop can expose cloud credentials, CI tokens, SSH keys, and package publishing rights. And access to those systems is exactly what attackers are after.\n\nSupply chain attacks have evolved recently. Now, agentic AI ecosystems and skill marketplaces pose a new supply chain threat, in which malicious skills and prompt-based payloads turn “helpful automation” into credential theft and code execution.\n\nThis talk explains why the developer workstation is now one of the most important control points in software supply chain security. We will walk through recent attacks and go over practical defenses developers can adopt immediately to keep everyone safe.",
   "github": null,
   "linkedin": "https://www.linkedin.com/in/dwaynemcdaniel/",
-  "website": "https://blog.gitguardian.com/author/dwayne/"
+  "website": "https://blog.gitguardian.com/author/dwayne/",
+  "videoLink": "https://youtu.be/DtkqI4yh56o"
 }
